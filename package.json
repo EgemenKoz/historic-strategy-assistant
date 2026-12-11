@@ -1,0 +1,21 @@
+{
+  "name": "historic-strategy-assistant",
+  "private": true,
+  "description": "Agentic RAG assistant for World War II scenario analysis",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=26.0.0 <27"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test"
+  },
+  "devDependencies": {
+    "turbo": "2.11.14",
+    "typescript": "7.0.2"
+  }
+}
