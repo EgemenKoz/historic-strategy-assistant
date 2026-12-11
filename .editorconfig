@@ -1,0 +1,15 @@
+# https://editorconfig.org — baseline whitespace rules for any editor.
+# Code formatting itself is enforced by Biome (added in a later step).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+# Trailing double-space is a hard line break in Markdown.
+trim_trailing_whitespace = false
