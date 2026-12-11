@@ -1,0 +1,38 @@
+name: Feature
+description: A new user-facing capability. Aim for half a day to two days of work; split anything bigger.
+labels: ["type:feat"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be possible after this is done, and why does it matter?
+      placeholder: Merge vector and full-text search results with Reciprocal Rank Fusion.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Concrete, checkable conditions. The pull request is reviewed against this list.
+      value: |
+        - [ ]
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this issue deliberately does not cover (link follow-up issues).
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes and references
+      description: Design hints, related ADRs, sources.
+    validations:
+      required: false
