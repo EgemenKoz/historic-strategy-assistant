@@ -36,6 +36,3 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
-
-# --- Private planning notes (kept local on purpose) ---
-docs/Tarihsel Strateji RAG Asistanı Proje Planı.md
