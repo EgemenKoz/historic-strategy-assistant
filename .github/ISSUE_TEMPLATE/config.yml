@@ -1,0 +1,2 @@
+# Force every issue through a form so goal and acceptance criteria are never skipped.
+blank_issues_enabled: false

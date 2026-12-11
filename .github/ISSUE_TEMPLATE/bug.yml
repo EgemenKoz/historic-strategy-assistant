@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as intended.
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps, including the scenario input if relevant.
+      placeholder: |
+        1. Run `pnpm dev`
+        2. Submit scenario ...
+        3. See error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: LLM provider
+      description: Model behavior differs between providers, so this narrows the cause.
+      options:
+        - Not relevant
+        - Ollama (local)
+        - Gemini
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or trace
+      description: Relevant log output or a Langfuse trace link. Rendered as code, no backticks needed.
+      render: shell
+    validations:
+      required: false
