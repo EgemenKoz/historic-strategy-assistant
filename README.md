@@ -5,8 +5,8 @@
 
 You describe a 1939–1945 scenario (terrain, own forces, enemy, weather, objective). The assistant
 finds comparable historical battles and doctrine passages, weighs quantitative combat factors, and
-writes a reasoned assessment where **every claim cites its source**. For example: *"This situation
-resembles the layered defense at Kursk (1943)…"*
+writes a reasoned assessment where **every claim cites its source**. For example: _"This situation
+resembles the layered defense at Kursk (1943)…"_
 
 ## Scope and intent
 
@@ -27,16 +27,16 @@ military planning.
 
 ## Planned stack
 
-| Layer | Choice |
-| --- | --- |
-| Monorepo | pnpm workspaces + Turborepo |
-| Language & validation | TypeScript (strict) + Zod |
-| Web | Next.js (App Router), Tailwind, shadcn/ui |
-| LLM | Provider-agnostic via Vercel AI SDK: Gemini (demo), Ollama (local) |
-| Data | PostgreSQL + pgvector, Drizzle ORM |
-| Retrieval | Vector + full-text search, Reciprocal Rank Fusion, local reranker |
-| Observability & evals | Langfuse, promptfoo |
-| Quality | Vitest, Playwright, Biome, GitHub Actions |
+| Layer                 | Choice                                                             |
+| --------------------- | ------------------------------------------------------------------ |
+| Monorepo              | pnpm workspaces + Turborepo                                        |
+| Language & validation | TypeScript (strict) + Zod                                          |
+| Web                   | Next.js (App Router), Tailwind, shadcn/ui                          |
+| LLM                   | Provider-agnostic via Vercel AI SDK: Gemini (demo), Ollama (local) |
+| Data                  | PostgreSQL + pgvector, Drizzle ORM                                 |
+| Retrieval             | Vector + full-text search, Reciprocal Rank Fusion, local reranker  |
+| Observability & evals | Langfuse, promptfoo                                                |
+| Quality               | Vitest, Playwright, Biome, GitHub Actions                          |
 
 ## Data sources
 
@@ -47,13 +47,13 @@ Internet Archive. Copyrighted books are cited, never ingested.
 
 ## Roadmap
 
-| Version | Phase | Goal |
-| --- | --- | --- |
-| — | 0. Skeleton | Monorepo, CI, local Postgres |
-| v0.1.0 | 1. MVP | Ingest, hybrid search, cited answers, eval set green in CI |
-| v0.2.0 | 2. Factors & map | Battle dataset tools, MCP server, map-based scenario input |
-| v0.3.0 | 3. Multi-agent | Intelligence, logistics and commander agents |
-| v1.0.0 | 4. Polish | Live demo, eval dashboard, write-up |
+| Version | Phase            | Goal                                                       |
+| ------- | ---------------- | ---------------------------------------------------------- |
+| —       | 0. Skeleton      | Monorepo, CI, local Postgres                               |
+| v0.1.0  | 1. MVP           | Ingest, hybrid search, cited answers, eval set green in CI |
+| v0.2.0  | 2. Factors & map | Battle dataset tools, MCP server, map-based scenario input |
+| v0.3.0  | 3. Multi-agent   | Intelligence, logistics and commander agents               |
+| v1.0.0  | 4. Polish        | Live demo, eval dashboard, write-up                        |
 
 ## License
 
