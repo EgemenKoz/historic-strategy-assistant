@@ -1,5 +1,5 @@
 # https://editorconfig.org — baseline whitespace rules for any editor.
-# Code formatting itself is enforced by Biome (added in a later step).
+# Code formatting itself is enforced by Biome (see biome.json).
 root = true
 
 [*]
