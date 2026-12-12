@@ -1,0 +1,75 @@
+name: New scenario parameter
+description: Propose a new factor for scenarios (e.g. morale, logistics). Every parameter needs a historical source.
+labels: ["type:feat", "area:schema"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Parameter name
+      description: Name of the field in `ScenarioSchema`, in camelCase.
+      placeholder: morale
+    validations:
+      required: true
+
+  - type: textarea
+    id: values
+    attributes:
+      label: Values and default
+      description: The allowed values and the default used for scenarios saved before this parameter existed.
+      placeholder: |
+        Values: "low" | "normal" | "high"
+        Default: "normal"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dataset
+    attributes:
+      label: Source dataset
+      description: Where the historical data for this parameter comes from.
+      options:
+        - CDB90 column (e.g. morala, leada, logsa)
+        - CMH 104 series report
+        - Open-Meteo / ERA5
+        - Other (explain below)
+    validations:
+      required: true
+
+  - type: textarea
+    id: basis
+    attributes:
+      label: Historical basis
+      description: Sources showing that this factor affected outcomes. Link the exact column, report or page.
+      placeholder: CDB90 `morala` (-1/0/+1 for the attacker); HERO Report 129 defines the coding.
+    validations:
+      required: true
+
+  - type: textarea
+    id: factor-effect
+    attributes:
+      label: Effect in the factor table
+      description: How each value changes combat calculations. Effects live in the factor table, never in code.
+      placeholder: '"low" morale: attacker combat power x0.8'
+    validations:
+      required: true
+
+  - type: textarea
+    id: eval
+    attributes:
+      label: Eval scenarios
+      description: At least two scenarios showing that the parameter actually changes the answer.
+      value: |
+        1.
+        2.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Implementation checklist
+      options:
+        - label: Field added to `packages/schema` with `.default()` (or optional when no default makes sense)
+        - label: "`SCENARIO_SCHEMA_VERSION` bumped and older scenarios still parse"
+        - label: Factor table updated
+        - label: Eval scenarios added
