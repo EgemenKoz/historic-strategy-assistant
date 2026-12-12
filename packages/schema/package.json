@@ -1,0 +1,20 @@
+{
+  "name": "@hsa/schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Zod schemas for scenario parameters: the single source of truth for forms, LLM output and tool inputs",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
