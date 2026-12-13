@@ -1,5 +1,7 @@
 # Historic Strategy Assistant
 
+[![CI](https://github.com/EgemenKoz/historic-strategy-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/EgemenKoz/historic-strategy-assistant/actions/workflows/ci.yml)
+
 > A historical strategy simulator for World War II scenarios, built as an agentic RAG system.
 > **Status:** early development (Phase 0: project skeleton).
 
@@ -44,6 +46,30 @@ Only public-domain or openly licensed material is included as full text: U.S. Ar
 Military History publications, Combat Studies Institute reports, historical U.S. field manuals,
 Wikipedia/Wikidata (CC BY-SA / CC0), and public-domain classics from Project Gutenberg and the
 Internet Archive. Copyrighted books are cited, never ingested.
+
+## Local setup
+
+Prerequisites: Node.js 26 (see `.nvmrc`), pnpm 12 (`npm install -g pnpm@12`), and Docker with
+Compose v2.
+
+```bash
+pnpm install
+cp .env.example .env            # local-only defaults; edit if you like
+docker compose up -d --wait     # Postgres 18 + pgvector, waits until healthy
+```
+
+The database listens on `127.0.0.1:5432` only. Code reads configuration through `parseEnv` from
+`@hsa/env`, which fails fast with a message naming every missing or invalid variable.
+
+Day-to-day commands:
+
+| Command                  | What it does                                 |
+| ------------------------ | -------------------------------------------- |
+| `pnpm lint`              | Biome lint and format check                  |
+| `pnpm typecheck`         | TypeScript in every package                  |
+| `pnpm test`              | Vitest in every package                      |
+| `docker compose down`    | Stop the database (data is kept in a volume) |
+| `docker compose down -v` | Stop the database and delete its data        |
 
 ## Roadmap
 

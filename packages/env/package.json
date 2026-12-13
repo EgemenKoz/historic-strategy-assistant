@@ -1,0 +1,20 @@
+{
+  "name": "@hsa/env",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Zod schema for environment variables: validated once at startup so bad config fails fast",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
