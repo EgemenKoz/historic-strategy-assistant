@@ -4,3 +4,8 @@ packages:
 
 # Fail `pnpm install` when the Node version does not match `engines` in package.json.
 engineStrict: true
+
+# Dependencies allowed to run install scripts; pnpm blocks all others.
+# esbuild (via drizzle-kit) installs its platform binary.
+allowBuilds:
+  esbuild: true
