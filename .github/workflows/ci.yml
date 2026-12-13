@@ -18,6 +18,25 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # A fresh, empty database for every run: migrations must apply from zero, not only on a
+    # developer's database. Keep the image in sync with compose.yaml.
+    services:
+      db:
+        image: pgvector/pgvector:1.0.0-pg18-trixie
+        env:
+          POSTGRES_USER: hsa
+          POSTGRES_PASSWORD: hsa
+          POSTGRES_DB: hsa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hsa -d hsa"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Throwaway credentials for the service above, not a secret.
+      DATABASE_URL: postgres://hsa:hsa@127.0.0.1:5432/hsa
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,3 +60,15 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: Migrations are in sync with schema.ts
+        run: |
+          pnpm db:generate
+          if [ -n "$(git status --porcelain -- packages/db/migrations)" ]; then
+            echo "::error::schema.ts changed without a migration. Run pnpm db:generate and commit the result."
+            git status --porcelain -- packages/db/migrations
+            exit 1
+          fi
+
+      - name: Migrations apply to an empty database
+        run: pnpm db:migrate

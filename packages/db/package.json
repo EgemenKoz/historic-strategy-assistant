@@ -1,0 +1,24 @@
+{
+  "name": "@hsa/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Drizzle schema, migrations and client for Postgres + pgvector",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=../../.env src/migrate.ts"
+  },
+  "dependencies": {
+    "@hsa/env": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "postgres": "4.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "drizzle-kit": "0.31.11"
+  }
+}
