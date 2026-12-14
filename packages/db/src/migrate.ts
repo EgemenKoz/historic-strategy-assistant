@@ -6,11 +6,11 @@
  * Run with `pnpm db:migrate`. Any error is thrown, so Node prints it and exits with code 1.
  */
 import { resolve } from "node:path";
-import { parseEnv } from "@hsa/env";
+import { DbEnvSchema, parseEnv } from "@hsa/env";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { createDb } from "./client.ts";
 
-const env = parseEnv(process.env);
+const env = parseEnv(DbEnvSchema, process.env);
 const db = createDb(env.DATABASE_URL);
 
 try {

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseEnv } from "@hsa/env";
+import { DbEnvSchema, parseEnv } from "@hsa/env";
 import { defineConfig } from "drizzle-kit";
 
 // Load the repo root .env for local runs. In CI there is no file; variables come from the
@@ -12,7 +12,7 @@ if (existsSync(envFile)) {
   process.loadEnvFile(envFile);
 }
 
-const env = parseEnv(process.env);
+const env = parseEnv(DbEnvSchema, process.env);
 
 export default defineConfig({
   dialect: "postgresql",
