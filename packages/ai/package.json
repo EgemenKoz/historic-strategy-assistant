@@ -1,0 +1,26 @@
+{
+  "name": "@hsa/ai",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Provider-agnostic chat and embedding models: switching Ollama and Gemini is an env change, not a code change",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke": "node --env-file-if-exists=../../.env scripts/smoke.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "4.0.139",
+    "@hsa/env": "workspace:*",
+    "ai": "7.1.5",
+    "ai-sdk-ollama": "4.7.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "vitest": "5.1.2"
+  }
+}

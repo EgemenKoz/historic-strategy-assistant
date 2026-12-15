@@ -9,3 +9,9 @@ engineStrict: true
 # esbuild (via drizzle-kit) installs its platform binary.
 allowBuilds:
   esbuild: true
+
+# Agent skills dependencies may install for AI coding agents; denied unless reviewed.
+# ai ships an AI SDK skill written by its vendor: the official docs are used instead.
+permissions:
+  ai:
+    skills: false
