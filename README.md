@@ -3,7 +3,7 @@
 [![CI](https://github.com/EgemenKoz/historic-strategy-assistant/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/EgemenKoz/historic-strategy-assistant/actions/workflows/ci.yml)
 
 > A historical strategy simulator for World War II scenarios, built as an agentic RAG system.
-> **Status:** early development (Phase 0: project skeleton).
+> **Status:** early development (Phase 1: MVP).
 
 You describe a 1939–1945 scenario (terrain, own forces, enemy, weather, objective). The assistant
 finds comparable historical battles and doctrine passages, weighs quantitative combat factors, and
@@ -49,17 +49,27 @@ Internet Archive. Copyrighted books are cited, never ingested.
 
 ## Local setup
 
-Prerequisites: Node.js 26 (see `.nvmrc`), pnpm 12 (`npm install -g pnpm@12`), and Docker with
-Compose v2.
+Prerequisites: Node.js 26 (see `.nvmrc`), pnpm 12 (`npm install -g pnpm@12`), Docker with
+Compose v2, and [Ollama](https://ollama.com/download) 0.40 or later, installed natively so it can
+use the GPU.
 
 ```bash
 pnpm install
 cp .env.example .env            # local-only defaults; edit if you like
 docker compose up -d --wait     # Postgres 18 + pgvector, waits until healthy
+pnpm db:migrate                 # create the tables
+ollama pull qwen3:4b-thinking-2507-q4_K_M   # chat model, 2.5 GB
+ollama pull nomic-embed-text                # embedding model, 768 dimensions
+pnpm --filter @hsa/ai smoke     # check both models end to end
 ```
 
-The database listens on `127.0.0.1:5432` only. Code reads configuration through `parseEnv` from
-`@hsa/env`, which fails fast with a message naming every missing or invalid variable.
+The database listens on `127.0.0.1:5432` only. Each process validates only the variables it uses
+with `parseEnv` from `@hsa/env`, which fails fast with a message naming every missing or invalid
+variable.
+
+The default models fit a 6 GB GPU. The chat model always reasons before it answers, which makes
+answers slower (about 15 s on an RTX 2060) but keeps the reasoning apart from the answer. To use
+Gemini instead, set the variables in the Gemini block of `.env.example`.
 
 Day-to-day commands:
 
