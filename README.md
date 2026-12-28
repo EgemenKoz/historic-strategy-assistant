@@ -73,13 +73,14 @@ Gemini instead, set the variables in the Gemini block of `.env.example`.
 
 Day-to-day commands:
 
-| Command                  | What it does                                 |
-| ------------------------ | -------------------------------------------- |
-| `pnpm lint`              | Biome lint and format check                  |
-| `pnpm typecheck`         | TypeScript in every package                  |
-| `pnpm test`              | Vitest in every package                      |
-| `docker compose down`    | Stop the database (data is kept in a volume) |
-| `docker compose down -v` | Stop the database and delete its data        |
+| Command                          | What it does                                                |
+| -------------------------------- | ----------------------------------------------------------- |
+| `pnpm lint`                      | Biome lint and format check                                 |
+| `pnpm typecheck`                 | TypeScript in every package                                 |
+| `pnpm test`                      | Vitest in every package                                     |
+| `pnpm ingest --source=wikipedia` | Download new or changed articles to `data/raw/` as Markdown |
+| `docker compose down`            | Stop the database (data is kept in a volume)                |
+| `docker compose down -v`         | Stop the database and delete its data                       |
 
 ## Roadmap
 

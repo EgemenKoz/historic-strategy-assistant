@@ -17,6 +17,7 @@
     "test": "turbo run test",
     "db:generate": "pnpm --filter @hsa/db db:generate",
     "db:migrate": "pnpm --filter @hsa/db db:migrate",
+    "ingest": "pnpm --filter @hsa/ingest ingest",
     "prepare": "husky"
   },
   "devDependencies": {
