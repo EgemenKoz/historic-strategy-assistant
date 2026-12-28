@@ -8,7 +8,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!packages/db/migrations"]
+    "includes": ["**", "!packages/db/migrations", "!**/fixtures"]
   },
   "formatter": {
     "enabled": true,

@@ -8,7 +8,12 @@ const ARTICLES = [
   { id: "crete", title: "Battle of Crete" },
 ];
 
-/** A client on which every article is at revision 2. */
+const INFOBOX = `<table class="infobox"><tbody>
+  <tr><th colspan="2">Belligerents</th></tr><tr><td>Germany</td><td>Soviet Union</td></tr>
+  <tr><th colspan="2">Strength</th></tr><tr><td>780,900 men</td><td></td></tr>
+</tbody></table>`;
+
+/** A client on which every article is at revision 2 and has no infobox. */
 function fakeClient() {
   return {
     latestRevisions: vi.fn<WikipediaClient["latestRevisions"]>(
@@ -20,6 +25,7 @@ function fakeClient() {
       revision: "2",
       extract: "Intro.\n\n\n== Battle ==\nText.\n\n\n== References ==\nA book.",
     })),
+    fetchHtml: vi.fn<WikipediaClient["fetchHtml"]>(async () => ""),
   };
 }
 
@@ -46,6 +52,38 @@ describe("createWikipediaSource", () => {
       retrievedAt: expect.any(Date),
       content: "Intro.\n\n## Battle\n\nText.",
     });
+  });
+
+  it("adds the infobox figures of the same revision after the introduction", async () => {
+    const client = fakeClient();
+    client.fetchHtml.mockResolvedValue(INFOBOX);
+    const documents = await fetchAll(client, new Map([["crete", "2"]]));
+
+    expect(client.fetchHtml.mock.calls).toEqual([["2"]]);
+    expect(documents[0]?.content).toBe(
+      [
+        "Intro.",
+        "## Strength and casualties",
+        "### Strength: Germany",
+        "- 780,900 men",
+        "## Battle",
+        "Text.",
+      ].join("\n\n"),
+    );
+  });
+
+  it("adds the figures at the end of an article without headings", async () => {
+    const client = fakeClient();
+    client.fetchPage.mockResolvedValue({
+      title: "Battle of Kursk",
+      url: "https://example.org/kursk",
+      revision: "2",
+      extract: "Intro.",
+    });
+    client.fetchHtml.mockResolvedValue(INFOBOX);
+    const documents = await fetchAll(client, new Map([["crete", "2"]]));
+
+    expect(documents[0]?.content).toMatch(/^Intro\.\n\n## Strength and casualties\n/);
   });
 
   it("downloads only articles whose revision changed", async () => {

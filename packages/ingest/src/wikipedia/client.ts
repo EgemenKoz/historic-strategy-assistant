@@ -15,7 +15,6 @@ const DEFAULT_RETRY_MS = 30_000;
 const MAX_RETRY_MS = 120_000;
 
 const RenameSchema = z.object({ from: z.string(), to: z.string() });
-type Rename = z.infer<typeof RenameSchema>;
 
 /** The fields this client reads; Zod drops the rest. */
 const PageSchema = z.object({
@@ -28,17 +27,19 @@ const PageSchema = z.object({
 });
 type Page = z.infer<typeof PageSchema>;
 
-/** MediaWiki reports its own errors with HTTP 200, so both shapes are expected. */
-const ResponseSchema = z.union([
-  z.object({ error: z.object({ code: z.string(), info: z.string() }) }),
-  z.object({
-    query: z.object({
-      normalized: z.array(RenameSchema).default([]),
-      redirects: z.array(RenameSchema).default([]),
-      pages: z.array(PageSchema),
-    }),
+const QuerySchema = z.object({
+  query: z.object({
+    normalized: z.array(RenameSchema).default([]),
+    redirects: z.array(RenameSchema).default([]),
+    pages: z.array(PageSchema),
   }),
-]);
+});
+type QueryResult = z.infer<typeof QuerySchema>["query"];
+
+const ParseSchema = z.object({ parse: z.object({ text: z.string() }) });
+
+/** MediaWiki reports its own errors with HTTP 200, so any response may have this shape. */
+const ErrorSchema = z.object({ error: z.object({ code: z.string(), info: z.string() }) });
 
 export interface WikipediaPage {
   title: string;
@@ -52,6 +53,11 @@ export interface WikipediaClient {
   /** Current revision of each title, in one request (the API allows up to 50 titles). */
   latestRevisions(titles: readonly string[]): Promise<Map<string, string>>;
   fetchPage(title: string): Promise<WikipediaPage>;
+  /**
+   * The article as rendered HTML, for the infobox and tables that extracts leave out. Takes
+   * a revision, not a title, so the figures always match the text they are added to.
+   */
+  fetchHtml(revision: string): Promise<string>;
 }
 
 /**
@@ -65,7 +71,10 @@ export function createWikipediaClient(
   let nextRequestAt = 0;
 
   /** Sends one request. Returns undefined, after scheduling the wait, if it should be retried. */
-  async function attempt(url: URL) {
+  async function attempt<S extends z.ZodType>(
+    url: URL,
+    schema: S,
+  ): Promise<z.infer<S> | undefined> {
     await sleep(nextRequestAt - Date.now());
     const response = await fetch(url, {
       headers: { "User-Agent": USER_AGENT },
@@ -81,15 +90,40 @@ export function createWikipediaClient(
     if (!response.ok) {
       throw new Error(`Wikipedia answered HTTP ${response.status}`);
     }
-    const body = ResponseSchema.parse(await response.json());
-    if ("query" in body) {
-      return body.query;
+    const body: unknown = await response.json();
+    const failure = ErrorSchema.safeParse(body);
+    if (!failure.success) {
+      return schema.parse(body);
     }
-    if (body.error.code === "maxlag") {
+    const { code, info } = failure.data.error;
+    if (code === "maxlag") {
       nextRequestAt = Date.now() + retryDelay(response);
       return undefined;
     }
-    throw new Error(`Wikipedia API error ${body.error.code}: ${body.error.info}`);
+    throw new Error(`Wikipedia API error ${code}: ${info}`);
+  }
+
+  /** Sends a request, again if the servers are busy, and validates the response. */
+  async function request<S extends z.ZodType>(
+    schema: S,
+    params: Record<string, string>,
+  ): Promise<z.infer<S>> {
+    const url = new URL(API_URL);
+    url.search = new URLSearchParams({
+      format: "json",
+      formatversion: "2",
+      // Asks the servers to refuse the request when they are behind; it is not urgent.
+      maxlag: "5",
+      ...params,
+    }).toString();
+
+    for (let i = 0; i < MAX_ATTEMPTS; i++) {
+      const body = await attempt(url, schema);
+      if (body !== undefined) {
+        return body;
+      }
+    }
+    throw new Error(`Wikipedia is still busy after ${MAX_ATTEMPTS} attempts; try again later`);
   }
 
   /** Returns the page for each requested title, following renames. */
@@ -97,25 +131,13 @@ export function createWikipediaClient(
     titles: readonly string[],
     params: Record<string, string>,
   ): Promise<Map<string, Page>> {
-    const url = new URL(API_URL);
-    url.search = new URLSearchParams({
+    const body = await request(QuerySchema, {
       action: "query",
-      format: "json",
-      formatversion: "2",
       redirects: "1",
-      // Asks the servers to refuse the request when they are behind; it is not urgent.
-      maxlag: "5",
       titles: titles.join("|"),
       ...params,
-    }).toString();
-
-    for (let i = 0; i < MAX_ATTEMPTS; i++) {
-      const result = await attempt(url);
-      if (result) {
-        return matchPages(titles, result);
-      }
-    }
-    throw new Error(`Wikipedia is still busy after ${MAX_ATTEMPTS} attempts; try again later`);
+    });
+    return matchPages(titles, body.query);
   }
 
   return {
@@ -142,6 +164,17 @@ export function createWikipediaClient(
         extract: page.extract,
       };
     },
+
+    async fetchHtml(revision) {
+      const body = await request(ParseSchema, {
+        action: "parse",
+        oldid: revision,
+        prop: "text",
+        disableeditsection: "1",
+        disablelimitreport: "1",
+      });
+      return body.parse.text;
+    },
   };
 }
 
@@ -149,10 +182,7 @@ export function createWikipediaClient(
  * Pairs requested titles with pages. The API returns pages in its own order and under their
  * current titles, and lists separately how it got from one to the other.
  */
-function matchPages(
-  titles: readonly string[],
-  result: { normalized: Rename[]; redirects: Rename[]; pages: Page[] },
-): Map<string, Page> {
+function matchPages(titles: readonly string[], result: QueryResult): Map<string, Page> {
   const normalized = new Map(result.normalized.map(({ from, to }) => [from, to]));
   const redirects = new Map(result.redirects.map(({ from, to }) => [from, to]));
   const pages = new Map(result.pages.map((page) => [page.title, page]));
