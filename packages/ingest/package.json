@@ -1,0 +1,19 @@
+{
+  "name": "@hsa/ingest",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fetches source texts as clean Markdown with their provenance (URL, license, revision, retrieval date)",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "ingest": "node src/cli.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "vitest": "5.1.2"
+  }
+}
