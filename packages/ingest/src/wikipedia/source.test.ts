@@ -13,6 +13,11 @@ const INFOBOX = `<table class="infobox"><tbody>
   <tr><th colspan="2">Strength</th></tr><tr><td>780,900 men</td><td></td></tr>
 </tbody></table>`;
 
+/** The headings of the fake article below, with a table in the first section. */
+const TABLE = '<table class="wikitable"><tr><th>Killed</th></tr><tr><td>426</td></tr></table>';
+const BATTLE = `<div class="mw-heading"><h2>Battle</h2></div>${TABLE}`;
+const REFERENCES = '<div class="mw-heading"><h2>References</h2></div>';
+
 /** A client on which every article is at revision 2 and has no infobox. */
 function fakeClient() {
   return {
@@ -84,6 +89,23 @@ describe("createWikipediaSource", () => {
     const documents = await fetchAll(client, new Map([["crete", "2"]]));
 
     expect(documents[0]?.content).toMatch(/^Intro\.\n\n## Strength and casualties\n/);
+  });
+
+  it("adds tables to the section they are in", async () => {
+    const client = fakeClient();
+    client.fetchHtml.mockResolvedValue(BATTLE + REFERENCES);
+    const [document] = await fetchAll(client, new Map([["crete", "2"]]));
+
+    expect(document?.content).toBe("Intro.\n\n## Battle\n\nText.\n\n| Killed |\n| --- |\n| 426 |");
+  });
+
+  it("stops, naming the article, when text and HTML have different headings", async () => {
+    const client = fakeClient();
+    client.fetchHtml.mockResolvedValue(BATTLE);
+
+    await expect(fetchAll(client, new Map())).rejects.toThrow(
+      "Battle of Kursk: the text has 2 headings but the HTML 1",
+    );
   });
 
   it("downloads only articles whose revision changed", async () => {

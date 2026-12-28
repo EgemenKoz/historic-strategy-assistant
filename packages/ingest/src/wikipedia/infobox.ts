@@ -1,4 +1,5 @@
-import { type CheerioAPI, load } from "cheerio";
+import type { CheerioAPI } from "cheerio";
+import { loadArticle } from "./html.ts";
 
 /** A node of the parsed page. Cheerio takes this type from a package it does not re-export. */
 type HtmlNode = ReturnType<CheerioAPI["root"]>[number]["children"][number];
@@ -11,9 +12,6 @@ interface Entry {
 
 const FIGURE_ROWS = new Set(["Strength", "Casualties and losses"]);
 
-/** Reference marks, footnotes, "citation needed" tags, inline CSS and location maps. */
-const NOISE = "sup.reference, sup.citation, sup.noprint, style, .locmap, .switcher-container";
-
 /** Elements that start a new line. Lists are handled separately. */
 const BLOCKS = new Set(["br", "hr", "div", "p", "ul", "ol", "dl"]);
 
@@ -23,10 +21,9 @@ const BLOCKS = new Set(["br", "hr", "div", "p", "ul", "ol", "dl"]);
  * section still makes sense when it is read without the rest.
  */
 export function infoboxFigures(html: string): string {
-  const $ = load(html);
+  const $ = loadArticle(html);
   // Some articles have a second infobox, for the campaign or a related operation.
   const infobox = $("table.infobox").first();
-  infobox.find(NOISE).remove();
 
   let sides: string[] = [];
   let row = "";

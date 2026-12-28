@@ -41,6 +41,30 @@ describe("cleanExtract", () => {
     expect(cleanExtract("== References ==\nA book.")).toBe("");
   });
 
+  it("adds a table after the text of its own section, before its subsections", () => {
+    const extract = "Intro.\n== Losses ==\nText.\n=== German ===\nMore.";
+    expect(cleanExtract(extract, new Map([[1, "| 426 |"]]))).toBe(
+      "Intro.\n\n## Losses\n\nText.\n\n| 426 |\n\n### German\n\nMore.",
+    );
+  });
+
+  it("keeps a section that holds only a table, with the heading above it", () => {
+    const extract = "== Forces ==\n=== Strength ===\n=== Gallery ===\n== Battle ==\nText.";
+    expect(cleanExtract(extract, new Map([[2, "| 426 |"]]))).toBe(
+      "## Forces\n\n### Strength\n\n| 426 |\n\n## Battle\n\nText.",
+    );
+  });
+
+  it("drops tables in back matter but counts its headings", () => {
+    const extract = "== Notes ==\nA note.\n=== Online ===\nA link.\n== Aftermath ==";
+    const tables = new Map([
+      [1, "| note |"],
+      [2, "| link |"],
+      [3, "| 426 |"],
+    ]);
+    expect(cleanExtract(extract, tables)).toBe("## Aftermath\n\n| 426 |");
+  });
+
   describe("on a real article", () => {
     const extract = readFileSync(
       new URL("./fixtures/battle-of-suomussalmi.txt", import.meta.url),

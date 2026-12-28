@@ -10,5 +10,10 @@ The text is by [Wikipedia contributors](https://en.wikipedia.org/w/index.php?tit
 (revision 1386895703, retrieved 2026-12-28), cut unchanged from the HTML the parse API returned.
 The text is by [Wikipedia contributors](https://en.wikipedia.org/w/index.php?title=Battle_of_Crete&action=history).
 
-Both are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not under
+`battle-of-kursk-strength.html` is the section "Comparison of strength" of the Wikipedia article
+[Battle of Kursk](https://en.wikipedia.org/w/index.php?title=Battle_of_Kursk&oldid=1392559203)
+(revision 1392559203, retrieved 2026-12-28), cut unchanged from the HTML the parse API returned.
+The text is by [Wikipedia contributors](https://en.wikipedia.org/w/index.php?title=Battle_of_Kursk&action=history).
+
+All are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), not under
 this repository's MIT license.
