@@ -88,6 +88,19 @@ describe("createWikipediaClient", () => {
     });
   });
 
+  it("returns the HTML of exactly the revision asked for", async () => {
+    const { client, fetch } = setup(Response.json({ parse: { text: "<p>Kursk</p>" } }));
+    expect(await settle(client.fetchHtml("101"))).toBe("<p>Kursk</p>");
+    const params = new URL(String(fetch.mock.calls[0]?.[0])).searchParams;
+    expect(params.get("action")).toBe("parse");
+    expect(params.get("oldid")).toBe("101");
+  });
+
+  it("rejects a response without the expected fields", async () => {
+    const { client } = setup(Response.json({ parse: {} }));
+    expect(await settle(client.fetchHtml("101"))).toBeInstanceOf(Error);
+  });
+
   it("pauses between requests", async () => {
     const { client, sentAt } = setup(ok({ pages: [KURSK] }), ok({ pages: [KURSK_PAGE] }));
     await settle(client.latestRevisions(["Battle of Kursk"]));
