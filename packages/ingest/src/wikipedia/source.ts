@@ -1,8 +1,9 @@
 import type { Source } from "../source.ts";
 import type { WikipediaArticle } from "./articles.ts";
-import { cleanExtract } from "./clean.ts";
-import type { WikipediaClient } from "./client.ts";
+import { cleanExtract, countHeadings } from "./clean.ts";
+import type { WikipediaClient, WikipediaPage } from "./client.ts";
 import { infoboxFigures } from "./infobox.ts";
+import { articleTables } from "./tables.ts";
 
 /** English Wikipedia's text license; the same for every article. */
 const LICENSE = "CC BY-SA 4.0";
@@ -33,11 +34,24 @@ export function createWikipediaSource(
           // From the page itself: it may have been edited since latestRevisions was asked.
           revision: page.revision,
           retrievedAt: new Date(),
-          content: insertAfterIntro(cleanExtract(page.extract), infoboxFigures(html)),
+          content: toContent(page, html),
         };
       }
     },
   };
+}
+
+/** Combines the article's prose with the figures and tables that only its HTML has. */
+function toContent({ title, extract }: WikipediaPage, html: string): string {
+  const { tables, headingCount } = articleTables(html);
+  // Tables are placed by counting headings, so a difference would put them, unnoticed, under
+  // the wrong one. Better no document than casualty figures for another battle.
+  if (tables.size > 0 && countHeadings(extract) !== headingCount) {
+    throw new Error(
+      `${title}: the text has ${countHeadings(extract)} headings but the HTML ${headingCount}, so its tables cannot be placed`,
+    );
+  }
+  return insertAfterIntro(cleanExtract(extract, tables), infoboxFigures(html));
 }
 
 /** Puts a section before the article's first heading, or at the end if it has no headings. */
