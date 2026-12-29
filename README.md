@@ -61,6 +61,7 @@ pnpm db:migrate                 # create the tables
 ollama pull qwen3:4b-thinking-2507-q4_K_M   # chat model, 2.5 GB
 ollama pull nomic-embed-text                # embedding model, 768 dimensions
 pnpm --filter @hsa/ai smoke     # check both models end to end
+pnpm ingest --source=wikipedia  # download, embed and store the articles
 ```
 
 The database listens on `127.0.0.1:5432` only. Each process validates only the variables it uses
@@ -73,14 +74,14 @@ Gemini instead, set the variables in the Gemini block of `.env.example`.
 
 Day-to-day commands:
 
-| Command                          | What it does                                                |
-| -------------------------------- | ----------------------------------------------------------- |
-| `pnpm lint`                      | Biome lint and format check                                 |
-| `pnpm typecheck`                 | TypeScript in every package                                 |
-| `pnpm test`                      | Vitest in every package                                     |
-| `pnpm ingest --source=wikipedia` | Download new or changed articles to `data/raw/` as Markdown |
-| `docker compose down`            | Stop the database (data is kept in a volume)                |
-| `docker compose down -v`         | Stop the database and delete its data                       |
+| Command                          | What it does                                                    |
+| -------------------------------- | --------------------------------------------------------------- |
+| `pnpm lint`                      | Biome lint and format check                                     |
+| `pnpm typecheck`                 | TypeScript in every package                                     |
+| `pnpm test`                      | Vitest in every package; needs the database running             |
+| `pnpm ingest --source=wikipedia` | Bring `data/raw/` and the database up to date with the articles |
+| `docker compose down`            | Stop the database (data is kept in a volume)                    |
+| `docker compose down -v`         | Stop the database and delete its data                           |
 
 ## Roadmap
 

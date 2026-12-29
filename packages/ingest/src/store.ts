@@ -1,7 +1,7 @@
 import { readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { z } from "zod";
-import type { KnownRevisions, SourceDocument } from "./source.ts";
+import type { SourceDocument } from "./source.ts";
 
 const EXTENSION = ".md";
 
@@ -40,15 +40,14 @@ export function parseDocument(id: string, file: string): SourceDocument {
   return { id, ...FrontMatterSchema.parse(Object.fromEntries(entries)), content };
 }
 
-/** Reads which revision of each document the directory holds. */
-export async function readRevisions(directory: string): Promise<KnownRevisions> {
-  const names = (await readdir(directory)).filter((name) => name.endsWith(EXTENSION));
-  const documents = await Promise.all(
+/** Reads every document the directory holds, in order of id. */
+export async function readDocuments(directory: string): Promise<SourceDocument[]> {
+  const names = (await readdir(directory)).filter((name) => name.endsWith(EXTENSION)).sort();
+  return Promise.all(
     names.map(async (name) =>
       parseDocument(basename(name, EXTENSION), await readFile(join(directory, name), "utf8")),
     ),
   );
-  return new Map(documents.map(({ id, revision }) => [id, revision]));
 }
 
 /**
