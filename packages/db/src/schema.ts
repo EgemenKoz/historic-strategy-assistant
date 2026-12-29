@@ -46,17 +46,24 @@ export const chunks = pgTable(
       .notNull()
       .references(() => documents.id, { onDelete: "cascade" }),
     chunkIndex: integer("chunk_index").notNull(),
+    // Chunks of a document with the same value form, in order, the longer text that the model
+    // reads when one of them matches. Kept as a number, so that text is not stored twice.
+    parentIndex: integer("parent_index").notNull(),
+    // Where the chunk stands, e.g. "Battle of Kursk > Prelude". Text rather than an array:
+    // Postgres does not allow array_to_string in a generated column such as content_tsv.
+    headingPath: text("heading_path").notNull(),
     content: text("content").notNull(),
-    // Hash of the chunk text: an unchanged chunk is not embedded again.
+    // Hash of heading path and content: an unchanged chunk is not embedded again.
     contentHash: text("content_hash").notNull(),
     tokenCount: integer("token_count").notNull(),
     embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
     // Vectors from different models are not comparable; every query filters on this.
     embeddingModel: text("embedding_model").notNull(),
-    // Computed by Postgres on every write, so it can never fall out of sync with `content`.
+    // Computed by Postgres on every write, so it can never fall out of sync with the text.
+    // Includes the heading path: a list of figures does not name its battle.
     contentTsv: tsvector("content_tsv")
       .notNull()
-      .generatedAlwaysAs(sql`to_tsvector('english', content)`),
+      .generatedAlwaysAs(sql`to_tsvector('english', heading_path || ' ' || content)`),
   },
   (table) => [
     uniqueIndex("chunks_document_id_chunk_index_idx").on(table.documentId, table.chunkIndex),
