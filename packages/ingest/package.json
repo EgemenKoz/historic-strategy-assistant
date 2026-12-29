@@ -10,6 +10,9 @@
     "ingest": "node src/cli.ts"
   },
   "dependencies": {
+    "@hsa/ai": "workspace:*",
+    "@hsa/db": "workspace:*",
+    "@hsa/env": "workspace:*",
     "cheerio": "1.2.0",
     "zod": "4.6.7"
   },

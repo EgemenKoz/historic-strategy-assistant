@@ -21,6 +21,8 @@ export interface EmbeddingResult {
 }
 
 export interface Embedder {
+  /** The `model` of every result, known up front to tell which stored vectors are current. */
+  embeddingModel: string;
   /** Embeds a user's search text. */
   embedQuery(text: string): Promise<EmbeddingResult>;
   /** Embeds texts to be searched, e.g. chunks. Results keep the order of `texts`. */
@@ -54,6 +56,7 @@ export function createEmbedder(embedding: AiModels["embedding"]): Embedder {
   }
 
   return {
+    embeddingModel: embedding.name,
     async embedQuery(text) {
       const [result] = await embed("query", [text]);
       if (!result) {

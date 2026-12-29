@@ -260,6 +260,15 @@ importers:
 
   packages/ingest:
     dependencies:
+      '@hsa/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@hsa/db':
+        specifier: workspace:*
+        version: link:../db
+      '@hsa/env':
+        specifier: workspace:*
+        version: link:../env
       cheerio:
         specifier: 1.2.0
         version: 1.2.0
