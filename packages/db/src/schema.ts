@@ -25,17 +25,26 @@ const tsvector = customType<{ data: string }>({
 });
 
 /** One source text (a field manual, a campaign history, an article), before chunking. */
-export const documents = pgTable("documents", {
-  // uuidv7() (Postgres 18) is time-ordered, so new rows land at the end of the index.
-  id: uuid("id").primaryKey().default(sql`uuidv7()`),
-  title: text("title").notNull(),
-  sourceUrl: text("source_url").notNull(),
-  license: text("license").notNull(),
-  // Hash of the full text: ingesting the same document twice is a no-op.
-  contentHash: text("content_hash").notNull().unique(),
-  metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+export const documents = pgTable(
+  "documents",
+  {
+    // uuidv7() (Postgres 18) is time-ordered, so new rows land at the end of the index.
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    // Which source the document comes from and its id there, e.g. "wikipedia" and
+    // "battle-of-kursk". Unlike the text, title or URL these never change, so a new version
+    // replaces the old one instead of being stored, and found, next to it.
+    source: text("source").notNull(),
+    sourceId: text("source_id").notNull(),
+    title: text("title").notNull(),
+    sourceUrl: text("source_url").notNull(),
+    license: text("license").notNull(),
+    // Hash of the full text: tells whether it changed since it was last loaded.
+    contentHash: text("content_hash").notNull(),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("documents_source_source_id_idx").on(table.source, table.sourceId)],
+);
 
 /** A retrievable piece of a document, with its embedding and full-text vector. */
 export const chunks = pgTable(
