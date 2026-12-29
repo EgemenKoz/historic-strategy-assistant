@@ -1,0 +1,18 @@
+{
+  "name": "@hsa/rag",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hybrid search over the ingested texts: vector and full-text results, fused by rank",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hsa/db": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "vitest": "5.1.2"
+  }
+}
