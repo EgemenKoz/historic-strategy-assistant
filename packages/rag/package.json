@@ -1,0 +1,24 @@
+{
+  "name": "@hsa/rag",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hybrid search over the ingested texts: vector and full-text results, fused by rank",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "retrieve": "node --env-file-if-exists=../../.env src/cli.ts"
+  },
+  "dependencies": {
+    "@hsa/ai": "workspace:*",
+    "@hsa/db": "workspace:*",
+    "@hsa/env": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "vitest": "5.1.2"
+  }
+}
