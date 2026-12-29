@@ -15,6 +15,13 @@
       "when": 1797175127758,
       "tag": "0001_create-documents-chunks",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798550892091,
+      "tag": "0002_add-chunk-context",
+      "breakpoints": true
     }
   ]
 }
