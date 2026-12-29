@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { SourceDocument } from "./source.ts";
-import { formatDocument, parseDocument, readRevisions, writeDocument } from "./store.ts";
+import { formatDocument, parseDocument, readDocuments, writeDocument } from "./store.ts";
 
 const KURSK: SourceDocument = {
   id: "battle-of-kursk",
@@ -59,26 +59,23 @@ describe("a directory of documents", () => {
     await rm(directory, { recursive: true });
   });
 
-  it("has no revisions when empty", async () => {
-    expect(await readRevisions(directory)).toEqual(new Map());
+  it("holds nothing when empty", async () => {
+    expect(await readDocuments(directory)).toEqual([]);
   });
 
   it("keeps the latest version of each document and leaves no temporary files", async () => {
+    const crete = { ...KURSK, id: "battle-of-crete" };
+    const newKursk = { ...KURSK, revision: "102" };
     await writeDocument(directory, KURSK);
-    await writeDocument(directory, { ...KURSK, id: "battle-of-crete", revision: "7" });
-    await writeDocument(directory, { ...KURSK, revision: "102" });
+    await writeDocument(directory, crete);
+    await writeDocument(directory, newKursk);
 
-    expect(await readRevisions(directory)).toEqual(
-      new Map([
-        ["battle-of-crete", "7"],
-        ["battle-of-kursk", "102"],
-      ]),
-    );
+    expect(await readDocuments(directory)).toEqual([crete, newKursk]);
     expect((await readdir(directory)).sort()).toEqual(["battle-of-crete.md", "battle-of-kursk.md"]);
   });
 
   it("ignores what an interrupted write left behind", async () => {
     await writeFile(join(directory, "battle-of-kursk.md.tmp"), "---\ntitle:");
-    expect(await readRevisions(directory)).toEqual(new Map());
+    expect(await readDocuments(directory)).toEqual([]);
   });
 });

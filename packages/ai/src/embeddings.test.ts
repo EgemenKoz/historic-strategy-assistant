@@ -1,5 +1,6 @@
+import { APICallError } from "ai";
 import { MockEmbeddingModelV4 } from "ai/test";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createEmbedder, EMBEDDING_DIMENSIONS } from "./embeddings.ts";
 import type { AiModels } from "./providers.ts";
 
@@ -11,6 +12,25 @@ const UNIT = [0.6, 0.8, ...new Array<number>(EMBEDDING_DIMENSIONS - 2).fill(0)];
 function mockModel(vector: number[] = VECTOR) {
   return new MockEmbeddingModelV4({
     doEmbed: async ({ values }) => ({ embeddings: values.map(() => vector), warnings: [] }),
+  });
+}
+
+/** A model that answers with an HTTP error `failures` times before it works. */
+function failingModel(statusCode: number, failures: number) {
+  let calls = 0;
+  return new MockEmbeddingModelV4({
+    doEmbed: async ({ values }) => {
+      calls += 1;
+      if (calls <= failures) {
+        throw new APICallError({
+          message: `HTTP ${statusCode}`,
+          url: "https://example.com",
+          requestBodyValues: {},
+          statusCode,
+        });
+      }
+      return { embeddings: values.map(() => VECTOR), warnings: [] };
+    },
   });
 }
 
@@ -74,6 +94,44 @@ describe("createEmbedder", () => {
       const model = mockModel();
       expect(await createEmbedder(config(model)).embedDocuments([])).toEqual([]);
       expect(model.doEmbedCalls).toHaveLength(0);
+    });
+  });
+
+  describe("when a request fails", () => {
+    // The waits between attempts add up to a minute; fake timers skip them.
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("keeps trying for about a minute to embed documents", async () => {
+      const model = failingModel(429, 5);
+      const start = Date.now();
+      const results = createEmbedder(config(model)).embedDocuments(["a"]);
+      await vi.runAllTimersAsync();
+
+      expect(await results).toHaveLength(1);
+      expect(model.doEmbedCalls).toHaveLength(6);
+      expect(Date.now() - start).toBe(62_000);
+    });
+
+    it("gives up sooner on a query, because a user is waiting", async () => {
+      const model = failingModel(429, 5);
+      const result = createEmbedder(config(model)).embedQuery("Cannae");
+      // Attached before the timers run, so the rejection never counts as unhandled.
+      const rejection = expect(result).rejects.toThrow("Failed after 3 attempts");
+      await vi.runAllTimersAsync();
+
+      await rejection;
+      expect(model.doEmbedCalls).toHaveLength(3);
+    });
+
+    it("does not repeat a request that cannot succeed, e.g. with a wrong key", async () => {
+      const model = failingModel(401, 1);
+      await expect(createEmbedder(config(model)).embedDocuments(["a"])).rejects.toThrow("HTTP 401");
+      expect(model.doEmbedCalls).toHaveLength(1);
     });
   });
 

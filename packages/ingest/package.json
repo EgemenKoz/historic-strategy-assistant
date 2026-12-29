@@ -2,14 +2,17 @@
   "name": "@hsa/ingest",
   "version": "0.0.0",
   "private": true,
-  "description": "Fetches source texts as clean Markdown with their provenance (URL, license, revision, retrieval date)",
+  "description": "Takes source texts from their website to searchable, embedded chunks in Postgres, with their provenance",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "ingest": "node src/cli.ts"
+    "ingest": "node --env-file-if-exists=../../.env src/cli.ts"
   },
   "dependencies": {
+    "@hsa/ai": "workspace:*",
+    "@hsa/db": "workspace:*",
+    "@hsa/env": "workspace:*",
     "cheerio": "1.2.0",
     "zod": "4.6.7"
   },
