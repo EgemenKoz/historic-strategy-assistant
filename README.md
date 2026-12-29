@@ -80,6 +80,7 @@ Day-to-day commands:
 | `pnpm typecheck`                 | TypeScript in every package                                     |
 | `pnpm test`                      | Vitest in every package; needs the database running             |
 | `pnpm ingest --source=wikipedia` | Bring `data/raw/` and the database up to date with the articles |
+| `pnpm retrieve "<question>"`     | Print the passages the search finds for a question              |
 | `docker compose down`            | Stop the database (data is kept in a volume)                    |
 | `docker compose down -v`         | Stop the database and delete its data                           |
 

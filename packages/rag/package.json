@@ -9,11 +9,13 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "retrieve": "node --env-file-if-exists=../../.env src/cli.ts"
   },
   "dependencies": {
     "@hsa/ai": "workspace:*",
-    "@hsa/db": "workspace:*"
+    "@hsa/db": "workspace:*",
+    "@hsa/env": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
