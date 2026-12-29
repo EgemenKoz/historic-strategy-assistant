@@ -285,6 +285,9 @@ importers:
 
   packages/rag:
     dependencies:
+      '@hsa/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@hsa/db':
         specifier: workspace:*
         version: link:../db

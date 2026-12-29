@@ -4,11 +4,15 @@
   "private": true,
   "description": "Hybrid search over the ingested texts: vector and full-text results, fused by rank",
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@hsa/ai": "workspace:*",
     "@hsa/db": "workspace:*"
   },
   "devDependencies": {

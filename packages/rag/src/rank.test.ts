@@ -1,16 +1,8 @@
-import { chunks, documents, EMBEDDING_DIMENSIONS } from "@hsa/db";
+import { chunks, documents } from "@hsa/db";
 import { createTestDb, type TestDb } from "@hsa/db/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { rankChunks } from "./rank.ts";
-
-/** A unit vector at an angle from the query's, which is at 0: the smaller, the more similar. */
-function vectorAt(degrees: number): number[] {
-  const radians = (degrees * Math.PI) / 180;
-  const vector = new Array<number>(EMBEDDING_DIMENSIONS).fill(0);
-  vector[0] = Math.cos(radians);
-  vector[1] = Math.sin(radians);
-  return vector;
-}
+import { type ChunkFixture, storeDocument, TEST_MODEL, vectorAt } from "./test-fixtures.ts";
 
 /**
  * The fused score of a chunk with these places in the two lists. Compared to 10 decimals:
@@ -21,12 +13,6 @@ const scoreOf = (...ranks: number[]) =>
     ranks.reduce((score, rank) => score + 1 / (60 + rank), 0),
     10,
   );
-
-interface Fixture {
-  content: string;
-  degrees: number;
-  embeddingModel?: string;
-}
 
 let testDb: TestDb;
 
@@ -39,40 +25,11 @@ beforeEach(async () => {
   await testDb.db.delete(documents);
 });
 
-/** Stores the fixtures as chunks of one document. */
-async function store(fixtures: Fixture[]) {
-  const [document] = await testDb.db
-    .insert(documents)
-    .values({
-      source: "test",
-      sourceId: "kursk",
-      title: "Kursk",
-      sourceUrl: "https://example.com/kursk",
-      license: "CC0",
-      contentHash: "unused",
-    })
-    .returning({ id: documents.id });
-  if (!document) {
-    throw new Error("The document was not stored");
-  }
-  await testDb.db.insert(chunks).values(
-    fixtures.map(({ content, degrees, embeddingModel = "test-embed" }, chunkIndex) => ({
-      documentId: document.id,
-      chunkIndex,
-      parentIndex: chunkIndex,
-      headingPath: "Kursk",
-      content,
-      contentHash: "unused",
-      tokenCount: 1,
-      embedding: vectorAt(degrees),
-      embeddingModel,
-    })),
-  );
-}
+const store = (fixtures: ChunkFixture[]) => storeDocument(testDb.db, "Kursk", fixtures);
 
 /** Ranks the stored chunks and returns their contents and scores, best first. */
 async function rank(text: string) {
-  const query = { text, embedding: vectorAt(0), embeddingModel: "test-embed" };
+  const query = { text, embedding: vectorAt(0), embeddingModel: TEST_MODEL };
   const ranked = await rankChunks(testDb.db, query);
   const stored = await testDb.db.select().from(chunks);
   const contents = new Map(stored.map(({ id, content }) => [id, content]));
