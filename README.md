@@ -76,6 +76,7 @@ Day-to-day commands:
 
 | Command                          | What it does                                                    |
 | -------------------------------- | --------------------------------------------------------------- |
+| `pnpm dev`                       | Start the web app on http://localhost:3000                      |
 | `pnpm lint`                      | Biome lint and format check                                     |
 | `pnpm typecheck`                 | TypeScript in every package                                     |
 | `pnpm test`                      | Vitest in every package; needs the database running             |
