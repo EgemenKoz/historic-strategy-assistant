@@ -10,7 +10,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "retrieve": "node --env-file-if-exists=../../.env src/cli.ts"
+    "retrieve": "node --env-file-if-exists=../../.env src/cli.ts",
+    "eval:retrieval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 PROMPTFOO_CONFIG_DIR=node_modules/.cache/promptfoo node --env-file-if-exists=../../.env eval/retrieval.ts"
   },
   "dependencies": {
     "@hsa/ai": "workspace:*",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "promptfoo": "0.128.0",
     "vitest": "5.1.2"
   }
 }
