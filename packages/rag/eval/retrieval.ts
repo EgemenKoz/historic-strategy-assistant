@@ -2,13 +2,15 @@
  * Measures how well the search finds the passages listed in queries.ts. Run with
  * `pnpm eval:retrieval`, before and after a change to the ingest or the search, and put both
  * scores in the pull request (ADR 0002). It needs Ollama and the ingested articles, and only
- * reads the database.
+ * reads the database. With the reranker it takes several minutes; `--no-rerank` scores the search
+ * without it, in seconds.
  */
+import { parseArgs } from "node:util";
 import { createAi } from "@hsa/ai";
 import { chunks, createDb, type Db, documents, eq } from "@hsa/db";
 import { AiEnvSchema, DbEnvSchema, parseEnv } from "@hsa/env";
 import { type EvaluateResult, evaluate } from "promptfoo";
-import { createSearch, type Search } from "../src/index.ts";
+import { createReranker, createSearch, type Search } from "../src/index.ts";
 import { type EvalQuery, FACTS, SCENARIOS } from "./queries.ts";
 import { findRank, type Scores, scoreRank } from "./score.ts";
 
@@ -17,11 +19,16 @@ const LIMIT = 5;
 
 const GROUPS = { scenarios: SCENARIOS, facts: FACTS };
 
+const { values: args } = parseArgs({
+  allowNegative: true,
+  options: { rerank: { type: "boolean", default: true } },
+});
+
 const ai = createAi(parseEnv(AiEnvSchema, process.env));
 const db = createDb(parseEnv(DbEnvSchema, process.env).DATABASE_URL);
 try {
   await checkQuotes(db);
-  const search = createSearch(db, ai);
+  const search = createSearch(db, ai, args.rerank ? createReranker() : undefined);
   const table: Record<string, Scores> = {};
   for (const [group, queries] of Object.entries(GROUPS)) {
     const results = await runEval(search, queries);
@@ -102,7 +109,8 @@ async function runEval(search: Search, queries: readonly EvalQuery[]): Promise<E
         ],
       })),
     },
-    { cache: false, showProgressBar: false },
+    // One query at a time: the reranker already uses every core.
+    { cache: false, showProgressBar: true, maxConcurrency: 1 },
   );
   const { results } = await evaluation.toEvaluateSummary();
   // promptfoo scores a search that threw as 0, which would look like a bad search.
