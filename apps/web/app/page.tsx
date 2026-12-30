@@ -1,5 +1,5 @@
-import { ForceFields } from "@/components/force-fields";
-import { OperationFields } from "@/components/operation-fields";
+import { ScenarioForm } from "@/components/scenario-form";
+import { UNIT_SYMBOLS } from "@/lib/unit-symbols";
 
 export default function HomePage() {
   return (
@@ -11,12 +11,7 @@ export default function HomePage() {
         Describe two forces, the ground between them and what you want to achieve. The scenario must
         take place during the Second World War.
       </p>
-
-      <form className="mt-8 grid border lg:grid-cols-[1fr_1.4fr_1fr]">
-        <ForceFields side="forces" />
-        <OperationFields />
-        <ForceFields side="enemy" />
-      </form>
+      <ScenarioForm symbols={UNIT_SYMBOLS} />
     </main>
   );
 }

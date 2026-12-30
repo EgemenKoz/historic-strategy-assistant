@@ -25,7 +25,7 @@ export const TimeframeSchema = z
     start: z.iso
       .date()
       .refine((day) => day >= WWII_START && day <= WWII_END, {
-        message: `start must be between ${WWII_START} and ${WWII_END}`,
+        message: `The first day must be between ${WWII_START} and ${WWII_END}`,
         // Skip the range check when the format check already failed: comparing a malformed
         // string is meaningless.
         when: (payload) => payload.issues.length === 0,
@@ -39,7 +39,7 @@ export const TimeframeSchema = z
       .describe("Length of the window in days; 1 means a single day"),
   })
   .refine((timeframe) => addDays(timeframe.start, timeframe.durationDays - 1) <= WWII_END, {
-    message: `the window must end by ${WWII_END}`,
+    message: `The scenario must end by ${WWII_END}`,
     path: ["durationDays"],
     // Zod still runs object-level checks after a field fails a format or refine check.
     // Only compare the fields once each one is valid on its own.

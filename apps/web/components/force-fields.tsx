@@ -1,80 +1,70 @@
 import { TrainingSchema } from "@hsa/schema";
+import { useFormContext, useWatch } from "react-hook-form";
+import { FormField, NumberField } from "@/components/form-field";
 import { LabelledSelect } from "@/components/labelled-select";
-import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { TRAINING_LABELS } from "@/lib/labels";
+import { FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
+import { SIDE_LABELS, STRENGTH_LABELS, TRAINING_LABELS } from "@/lib/labels";
+import type { ScenarioFormValues, Side, StrengthField } from "@/lib/scenario-form";
+import type { UnitSymbols } from "@/lib/unit-symbols";
 
-/** The two sides, named as in `ScenarioSchema`. */
-export type Side = "forces" | "enemy";
+const PANEL_COLORS: Record<Side, string> = {
+  forces: "bg-friendly/20 border-t-friendly",
+  enemy: "bg-hostile/15 border-t-hostile",
+};
 
-const SIDES = {
-  forces: { title: "Your forces", panel: "bg-friendly/20 border-t-friendly" },
-  enemy: { title: "Enemy", panel: "bg-hostile/15 border-t-hostile" },
-} as const satisfies Record<Side, { title: string; panel: string }>;
+const STRENGTH_FIELDS: readonly StrengthField[] = ["personnel", "tanks", "artillery", "aircraft"];
 
-const EQUIPMENT = [
-  { name: "tanks", label: "Tanks" },
-  { name: "artillery", label: "Artillery pieces" },
-  { name: "aircraft", label: "Aircraft" },
-] as const;
+const count = new Intl.NumberFormat("en", { notation: "compact" });
 
-/** Frame of a unit symbol in NATO APP-6: a rectangle for friendly units, a diamond for hostile. */
-function SideFrame({ side }: { side: Side }) {
+type ForceProps = { side: Side; symbols: UnitSymbols[Side] };
+
+/** The NATO symbols of the units this side has so far. Repeats the fields, so it is hidden from screen readers. */
+function UnitSymbolRow({ side, symbols }: ForceProps) {
+  const force = useWatch<ScenarioFormValues, Side>({ name: side });
+  const present = STRENGTH_FIELDS.filter((field) => (force[field] ?? 0) > 0);
+
   return (
-    <svg viewBox="0 0 32 24" className="h-5 w-7 stroke-2 stroke-foreground" aria-hidden="true">
-      {side === "forces" ? (
-        <rect x="2" y="3" width="28" height="18" className="fill-friendly" />
-      ) : (
-        <path d="M16 1 L30 12 L16 23 L2 12 Z" className="fill-hostile" />
+    <div className="clear-both flex h-16 items-center gap-3" aria-hidden="true">
+      {present.length === 0 && (
+        <p className="text-sm text-muted-foreground">Enter numbers to see the unit symbols.</p>
       )}
-    </svg>
+      {present.map((field) => (
+        <figure key={field} className="flex w-12 flex-col items-center gap-1">
+          {/* biome-ignore lint/performance/noImgElement: a data URL has nothing to optimise */}
+          <img src={symbols[field]} alt="" className="h-10 w-12 object-contain" />
+          <figcaption className="text-xs font-medium tabular-nums">
+            {count.format(force[field] ?? 0)}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
   );
 }
 
-export function ForceFields({ side }: { side: Side }) {
-  const { title, panel } = SIDES[side];
+export function ForceFields({ side, symbols }: ForceProps) {
+  const { register } = useFormContext<ScenarioFormValues>();
 
   return (
-    <FieldSet className={`border-t-8 p-6 ${panel}`}>
-      <FieldLegend className="float-left mb-0 flex items-center gap-2.5 font-semibold data-[variant=legend]:text-lg">
-        <SideFrame side={side} />
-        {title}
+    <FieldSet className={`border-t-8 p-6 ${PANEL_COLORS[side]}`}>
+      <FieldLegend className="float-left mb-0 font-semibold data-[variant=legend]:text-lg">
+        {SIDE_LABELS[side]}
       </FieldLegend>
-      <FieldGroup className="clear-both">
-        <Field>
-          <FieldLabel htmlFor={`${side}-personnel`}>Soldiers</FieldLabel>
-          <Input
-            id={`${side}-personnel`}
-            name={`${side}.personnel`}
-            type="number"
-            inputMode="numeric"
-            className="bg-card tabular-nums"
-          />
-        </Field>
-        {EQUIPMENT.map(({ name, label }) => (
-          <Field key={name}>
-            <FieldLabel htmlFor={`${side}-${name}`}>{label}</FieldLabel>
-            <Input
-              id={`${side}-${name}`}
-              name={`${side}.${name}`}
-              type="number"
-              inputMode="numeric"
-              defaultValue={0}
-              className="bg-card tabular-nums"
-            />
-          </Field>
+      <UnitSymbolRow side={side} symbols={symbols} />
+      <FieldGroup>
+        {STRENGTH_FIELDS.map((field) => (
+          <NumberField key={field} name={`${side}.${field}`} label={STRENGTH_LABELS[field]} />
         ))}
-        <Field>
-          <FieldLabel htmlFor={`${side}-training`}>Training</FieldLabel>
-          <LabelledSelect
-            id={`${side}-training`}
-            name={`${side}.training`}
-            options={TrainingSchema.options}
-            labels={TRAINING_LABELS}
-            defaultValue="regular"
-            className="w-full bg-card"
-          />
-        </Field>
+        <FormField name={`${side}.training`} label="Training">
+          {(attributes) => (
+            <LabelledSelect
+              options={TrainingSchema.options}
+              labels={TRAINING_LABELS}
+              className="w-full bg-card"
+              {...attributes}
+              {...register(`${side}.training`)}
+            />
+          )}
+        </FormField>
       </FieldGroup>
     </FieldSet>
   );
