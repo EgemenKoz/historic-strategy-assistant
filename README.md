@@ -22,8 +22,8 @@ military planning.
   queries, deterministic force-ratio calculations) and reasons over the results.
 - **Two knowledge layers:** a text layer (history and doctrine) plus a numeric layer (a historical
   battle dataset and combat multipliers).
-- **Measured quality:** retrieval accuracy and answer faithfulness are evaluated with a test set
-  that runs in CI on every pull request.
+- **Measured quality:** retrieval accuracy and answer faithfulness are evaluated with a set of
+  invented scenarios, so a change to the search is judged by its scores.
 - **Reusable tools via MCP:** the agent's tools are also exposed as a Model Context Protocol server,
   so any MCP client can use them.
 
@@ -89,7 +89,7 @@ Day-to-day commands:
 | Version | Phase            | Goal                                                       |
 | ------- | ---------------- | ---------------------------------------------------------- |
 | —       | 0. Skeleton      | Monorepo, CI, local Postgres                               |
-| v0.1.0  | 1. MVP           | Ingest, hybrid search, cited answers, eval set green in CI |
+| v0.1.0  | 1. MVP           | Ingest, hybrid search, cited answers, passing eval set     |
 | v0.2.0  | 2. Factors & map | Battle dataset tools, MCP server, map-based scenario input |
 | v0.3.0  | 3. Multi-agent   | Intelligence, logistics and commander agents               |
 | v1.0.0  | 4. Polish        | Live demo, eval dashboard, write-up                        |
