@@ -7,8 +7,12 @@ engineStrict: true
 
 # Dependencies allowed to run install scripts; pnpm blocks all others.
 # esbuild (via drizzle-kit) installs its platform binary.
+# onnxruntime-node (via Transformers.js) would download GPU libraries; the CPU one is included.
+# protobufjs (via onnxruntime-web) only checks a version number.
 allowBuilds:
   esbuild: true
+  onnxruntime-node: false
+  protobufjs: false
 
 # Agent skills dependencies may install for AI coding agents; denied unless reviewed.
 # ai ships an AI SDK skill written by its vendor: the official docs are used instead.
