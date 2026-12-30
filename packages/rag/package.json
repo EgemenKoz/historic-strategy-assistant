@@ -16,7 +16,8 @@
   "dependencies": {
     "@hsa/ai": "workspace:*",
     "@hsa/db": "workspace:*",
-    "@hsa/env": "workspace:*"
+    "@hsa/env": "workspace:*",
+    "@huggingface/transformers": "4.4.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

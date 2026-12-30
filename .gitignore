@@ -26,6 +26,9 @@ test-results/
 data/raw/
 data/processed/
 
+# --- Local models (downloaded on first use) ---
+data/models/
+
 # --- Logs ---
 *.log
 npm-debug.log*

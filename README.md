@@ -72,6 +72,10 @@ The default models fit a 6 GB GPU. The chat model always reasons before it answe
 answers slower (about 15 s on an RTX 2060) but keeps the reasoning apart from the answer. To use
 Gemini instead, set the variables in the Gemini block of `.env.example`.
 
+The reranker runs on the CPU. The first search downloads it to `data/models/` (571 MB), and it adds
+about 11 seconds to every search on an 8-core laptop. `pnpm retrieve` and `pnpm eval:retrieval` take
+`--no-rerank` to search without it.
+
 Day-to-day commands:
 
 | Command                          | What it does                                                    |
