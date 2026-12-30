@@ -1,5 +1,4 @@
 import { join } from "node:path";
-import { AutoModelForSequenceClassification, AutoTokenizer } from "@huggingface/transformers";
 
 const MODEL = "onnx-community/bge-reranker-v2-m3-ONNX";
 /** A commit, so that the model cannot change under the scores measured with it. */
@@ -42,6 +41,10 @@ export function createReranker(): Reranker {
 }
 
 async function loadModel(): Promise<Reranker> {
+  // Imported here, so that a search without a reranker does not load the library.
+  const { AutoModelForSequenceClassification, AutoTokenizer } = await import(
+    "@huggingface/transformers"
+  );
   const options = { revision: REVISION, cache_dir: CACHE_DIR };
   const [tokenizer, model] = await Promise.all([
     AutoTokenizer.from_pretrained(MODEL, options),

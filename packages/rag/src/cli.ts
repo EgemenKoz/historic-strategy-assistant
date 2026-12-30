@@ -1,17 +1,19 @@
 /**
  * Prints what a question finds in the database, to judge the search by eye. Run with
- * `pnpm retrieve "German losses at Kursk"`; add `--limit=<n>` for more or fewer results.
+ * `pnpm retrieve "German losses at Kursk"`; add `--limit=<n>` for more or fewer results, and
+ * `--no-rerank` for the faster search without the reranker.
  * The name is not `search` because `pnpm search` looks for packages in the npm registry.
  */
 import { parseArgs } from "node:util";
 import { createAi } from "@hsa/ai";
 import { createDb } from "@hsa/db";
 import { AiEnvSchema, DbEnvSchema, parseEnv } from "@hsa/env";
-import { createSearch, type SearchOptions } from "./index.ts";
+import { createReranker, createSearch, type SearchOptions } from "./index.ts";
 
 const { values: args, positionals } = parseArgs({
   allowPositionals: true,
-  options: { limit: { type: "string" } },
+  allowNegative: true,
+  options: { limit: { type: "string" }, rerank: { type: "boolean", default: true } },
 });
 
 // Joined, so that a question typed without quotes works too.
@@ -31,7 +33,8 @@ if (args.limit !== undefined) {
 const ai = createAi(parseEnv(AiEnvSchema, process.env));
 const db = createDb(parseEnv(DbEnvSchema, process.env).DATABASE_URL);
 try {
-  const results = await createSearch(db, ai)(query, options);
+  const search = createSearch(db, ai, args.rerank ? createReranker() : undefined);
+  const results = await search(query, options);
   for (const [i, { headingPath, score, url, license, text }] of results.entries()) {
     console.log(`=== ${i + 1}. ${headingPath} (score ${score.toFixed(4)})`);
     console.log(`${url} (${license})\n\n${text}\n`);
