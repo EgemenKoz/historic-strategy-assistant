@@ -11,14 +11,20 @@
     "typecheck": "NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@base-ui/react": "1.10.0",
     "@hsa/schema": "workspace:*",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "lucide-react": "1.96.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
-    "@types/react-dom": "19.3.0"
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5"
   }
 }

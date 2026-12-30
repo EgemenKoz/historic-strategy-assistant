@@ -6,6 +6,7 @@
     "moduleResolution": "bundler",
     "lib": ["dom", "dom.iterable", "es2024"],
     "jsx": "react-jsx",
+    "paths": { "@/*": ["./*"] },
 
     "noEmit": true,
     "allowImportingTsExtensions": true,
