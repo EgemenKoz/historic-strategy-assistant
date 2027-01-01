@@ -1,5 +1,6 @@
 import type { AiEnv } from "@hsa/env";
-import { describe, expect, it } from "vitest";
+import { generateText } from "ai";
+import { describe, expect, it, vi } from "vitest";
 import { createModels } from "./providers.ts";
 
 const OLLAMA: AiEnv = {
@@ -31,6 +32,21 @@ describe("createModels", () => {
         modelId: "nomic-embed-text",
       });
       expect(embedding.name).toBe("nomic-embed-text");
+    });
+
+    it("asks Ollama for a context that is long enough for an assessment", async () => {
+      const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+        Response.json({ message: { role: "assistant", content: "Yes." }, done: true }),
+      );
+      vi.stubGlobal("fetch", fetch);
+      try {
+        await generateText({ model: createModels(OLLAMA).chat, prompt: "Ready?" });
+      } finally {
+        vi.unstubAllGlobals();
+      }
+
+      const body = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body));
+      expect(body.options).toMatchObject({ num_ctx: 16_384 });
     });
 
     it.each([
