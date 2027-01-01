@@ -5,7 +5,8 @@
   "description": "Agents that assess a scenario: their instructions, the tools they get and when they stop",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./citations": "./src/citations.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

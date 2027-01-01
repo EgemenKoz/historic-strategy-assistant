@@ -34,3 +34,23 @@ export function checkCitations(answer: string, passages: Passage[]): CitationChe
   }
   return check;
 }
+
+/**
+ * Turns the citations in a Markdown answer into links to the address `toHref` gives a number.
+ * Numbers that no search returned stay plain text.
+ */
+export function linkCitations(
+  answer: string,
+  passages: Passage[],
+  toHref: (number: number) => string,
+): string {
+  const known = new Set(passages.map(({ number }) => number));
+  return answer.replace(CITATION, (_citation, list: string) =>
+    list
+      .split(",")
+      .map(Number)
+      // Escaped, so that Markdown does not read the brackets as part of a link either.
+      .map((number) => (known.has(number) ? `[${number}](${toHref(number)})` : `\\[${number}\\]`))
+      .join(" "),
+  );
+}

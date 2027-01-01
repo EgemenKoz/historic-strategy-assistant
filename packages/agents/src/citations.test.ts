@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkCitations, type Passage } from "./citations.ts";
+import { checkCitations, linkCitations, type Passage } from "./citations.ts";
 
 const passage = (number: number): Passage => ({
   number,
@@ -36,5 +36,23 @@ describe("checkCitations", () => {
 
   it("ignores brackets that are not citations", () => {
     expect(check("The [northern] road, [see 1] and 1943.")).toEqual({ cited: [], unknown: [] });
+  });
+});
+
+describe("linkCitations", () => {
+  const link = (answer: string) => linkCitations(answer, PASSAGES, (number) => `#p${number}`);
+
+  it("links each number of a citation", () => {
+    expect(link("They held [1, 2][3].")).toBe("They held [1](#p1) [2](#p2)[3](#p3).");
+  });
+
+  it("does not link numbers that no search returned", () => {
+    expect(link("They held [9](https://example.com).")).toBe(
+      "They held \\[9\\](https://example.com).",
+    );
+  });
+
+  it("leaves other text as it is", () => {
+    expect(link("The [northern] road in 1943.")).toBe("The [northern] road in 1943.");
   });
 });
