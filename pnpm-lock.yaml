@@ -212,9 +212,27 @@ importers:
       '@hookform/resolvers':
         specifier: 7.0.41
         version: 7.0.41(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(zod@4.6.7)
+      '@hsa/agents':
+        specifier: workspace:*
+        version: link:../../packages/agents
+      '@hsa/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
+      '@hsa/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@hsa/env':
+        specifier: workspace:*
+        version: link:../../packages/env
+      '@hsa/rag':
+        specifier: workspace:*
+        version: link:../../packages/rag
       '@hsa/schema':
         specifier: workspace:*
         version: link:../../packages/schema
+      ai:
+        specifier: 7.1.5
+        version: 7.1.5(zod@4.6.7)
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
