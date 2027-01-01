@@ -5,6 +5,7 @@
  * reads the database. With the reranker it takes several minutes; `--no-rerank` scores the search
  * without it, in seconds.
  */
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createAi } from "@hsa/ai";
 import { chunks, createDb, type Db, documents, eq } from "@hsa/db";
@@ -17,6 +18,8 @@ import { findRank, type Scores, scoreRank } from "./score.ts";
 /** Fixed rather than the search's default, so that scores stay comparable if that changes. */
 const LIMIT = 5;
 
+const MODELS_DIR = resolve(import.meta.dirname, "../../../data/models");
+
 const GROUPS = { scenarios: SCENARIOS, facts: FACTS };
 
 const { values: args } = parseArgs({
@@ -28,7 +31,7 @@ const ai = createAi(parseEnv(AiEnvSchema, process.env));
 const db = createDb(parseEnv(DbEnvSchema, process.env).DATABASE_URL);
 try {
   await checkQuotes(db);
-  const search = createSearch(db, ai, args.rerank ? createReranker() : undefined);
+  const search = createSearch(db, ai, args.rerank ? createReranker(MODELS_DIR) : undefined);
   const table: Record<string, Scores> = {};
   for (const [group, queries] of Object.entries(GROUPS)) {
     const results = await runEval(search, queries);

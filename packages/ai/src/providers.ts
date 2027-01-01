@@ -36,6 +36,13 @@ const OLLAMA_TASK_PREFIXES: Record<string, Record<EmbeddingPurpose, string>> = {
   "nomic-embed-text": { query: "search_query: ", document: "search_document: " },
 };
 
+/**
+ * How many tokens the prompt, the reasoning and the answer may have together. Ollama's default
+ * depends on the GPU and is 4,096 on a small one, and it cuts off a longer prompt without an error.
+ * An assessment with its passages needed up to 12,000. More context needs more GPU memory.
+ */
+const OLLAMA_CONTEXT_TOKENS = 16_384;
+
 const GEMINI_TASK_TYPES = {
   query: "RETRIEVAL_QUERY",
   document: "RETRIEVAL_DOCUMENT",
@@ -56,7 +63,7 @@ export function createModels(env: AiEnv): AiModels {
         // No `think` setting, so Ollama uses the model's default: a thinking model returns
         // its reasoning apart from the answer, and a model without thinking is not sent an
         // option it rejects. Sending think: false to a thinking-only model leaks reasoning.
-        chat: ollama(env.LLM_MODEL),
+        chat: ollama(env.LLM_MODEL, { options: { num_ctx: OLLAMA_CONTEXT_TOKENS } }),
         embedding: {
           // Fail on text longer than the model's context instead of embedding a cut-off copy.
           model: ollama.embedding(env.EMBEDDING_MODEL, { truncate: false }),
