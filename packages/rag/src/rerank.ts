@@ -1,10 +1,6 @@
-import { join } from "node:path";
-
 const MODEL = "onnx-community/bge-reranker-v2-m3-ONNX";
 /** A commit, so that the model cannot change under the scores measured with it. */
 const REVISION = "6f5ff65298512715a1e669753bc754d2bc8f367b";
-/** Not the default, which is inside node_modules: a new install would download it again. */
-const CACHE_DIR = join(import.meta.dirname, "../../../data/models");
 
 /** For the query and a passage together. Only the end of a few long chunks is cut off. */
 const MAX_TOKENS = 512;
@@ -22,16 +18,18 @@ export type Reranker = (query: string, passages: string[]) => Promise<number[]>;
  * the query and a passage together, which is more precise than comparing two embeddings made
  * separately, but too slow for more than the best results of a search.
  *
- * The first call downloads the model (571 MB) if it is not in data/models yet, and loads it.
+ * The first call downloads the model (571 MB) if it is not in `modelsDir` yet, and loads it. The
+ * caller names the folder, data/models in this repo, because this file cannot find it once Next.js
+ * has bundled it. The library's default is inside node_modules, which a new install can empty.
  */
-export function createReranker(): Reranker {
+export function createReranker(modelsDir: string): Reranker {
   let loading: Promise<Reranker> | undefined;
   return async (query, passages) => {
     if (passages.length === 0) {
       return [];
     }
     // Kept as a promise, so that searches at the same time share one model.
-    loading ??= loadModel().catch((error) => {
+    loading ??= loadModel(modelsDir).catch((error) => {
       // Try again on the next call: the download may have failed only this time.
       loading = undefined;
       throw error;
@@ -40,12 +38,12 @@ export function createReranker(): Reranker {
   };
 }
 
-async function loadModel(): Promise<Reranker> {
+async function loadModel(modelsDir: string): Promise<Reranker> {
   // Imported here, so that a search without a reranker does not load the library.
   const { AutoModelForSequenceClassification, AutoTokenizer } = await import(
     "@huggingface/transformers"
   );
-  const options = { revision: REVISION, cache_dir: CACHE_DIR };
+  const options = { revision: REVISION, cache_dir: modelsDir };
   const [tokenizer, model] = await Promise.all([
     AutoTokenizer.from_pretrained(MODEL, options),
     // q8: weights rounded to 8 bits, a quarter of the size of the full model.

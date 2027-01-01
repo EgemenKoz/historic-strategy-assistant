@@ -4,11 +4,14 @@
  * `--no-rerank` for the faster search without the reranker.
  * The name is not `search` because `pnpm search` looks for packages in the npm registry.
  */
+import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createAi } from "@hsa/ai";
 import { createDb } from "@hsa/db";
 import { AiEnvSchema, DbEnvSchema, parseEnv } from "@hsa/env";
 import { createReranker, createSearch, type SearchOptions } from "./index.ts";
+
+const MODELS_DIR = resolve(import.meta.dirname, "../../../data/models");
 
 const { values: args, positionals } = parseArgs({
   allowPositionals: true,
@@ -33,7 +36,7 @@ if (args.limit !== undefined) {
 const ai = createAi(parseEnv(AiEnvSchema, process.env));
 const db = createDb(parseEnv(DbEnvSchema, process.env).DATABASE_URL);
 try {
-  const search = createSearch(db, ai, args.rerank ? createReranker() : undefined);
+  const search = createSearch(db, ai, args.rerank ? createReranker(MODELS_DIR) : undefined);
   const results = await search(query, options);
   for (const [i, { headingPath, score, url, license, text }] of results.entries()) {
     console.log(`=== ${i + 1}. ${headingPath} (score ${score.toFixed(4)})`);

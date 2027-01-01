@@ -38,6 +38,6 @@ describe("scoreInBatches", () => {
 
 describe("createReranker", () => {
   it("does not load the model when there is nothing to score", async () => {
-    expect(await createReranker()("query", [])).toEqual([]);
+    expect(await createReranker("/no-models-here")("query", [])).toEqual([]);
   });
 });
